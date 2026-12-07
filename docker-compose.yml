@@ -1,0 +1,19 @@
+# Sobe o PostgreSQL usado pela API em desenvolvimento.
+# Uso: docker compose up -d
+# (Na raiz do projeto; o banco fica disponível em localhost:5432.)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: controle-financeiro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: controle
+      POSTGRES_PASSWORD: controle123
+      POSTGRES_DB: controle_financeiro
+    ports:
+      - "5432:5432"
+    volumes:
+      - controle-financeiro-data:/var/lib/postgresql/data
+
+volumes:
+  controle-financeiro-data:
