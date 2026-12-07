@@ -1,0 +1,62 @@
+// Este arquivo é gerado automaticamente pelo Prisma.
+// https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Usuário da aplicação. A senha é armazenada com hash bcrypt (nunca em texto puro).
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  categories   Category[]
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+// Categoria de uma transação (ex.: Moradia, Alimentação, Salário).
+// Cada usuário tem suas próprias categorias; o seed cria as padrões.
+model Category {
+  id           String        @id @default(uuid())
+  name         String
+  color        String        @default("#6366f1") // cor usada nos gráficos do front-end
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+enum TransactionType {
+  RECEITA // dinheiro que entra
+  DESPESA // dinheiro que sai
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  description String
+  // Valor em reais, com duas casas decimais. O Prisma usa Decimal para não perder precisão.
+  amount      Decimal         @db.Decimal(10, 2)
+  type        TransactionType
+  dueDate     DateTime        @db.Date // data de vencimento / recebimento
+  paid        Boolean         @default(false)
+  categoryId  String
+  category    Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@map("transactions")
+}
